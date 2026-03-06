@@ -37,9 +37,9 @@ export function NotesView() {
     }, [isEditingNote, activeNote]);
 
     const filteredNotes = notes.filter(n =>
-        n.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        n.content.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        n.courseId?.toLowerCase().includes(searchQuery.toLowerCase())
+        (n.title ?? "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (n.content ?? "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (n.courseId ?? "").toLowerCase().includes(searchQuery.toLowerCase())
     );
 
     const handleCreateNew = () => {
