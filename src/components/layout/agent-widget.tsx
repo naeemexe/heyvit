@@ -19,10 +19,12 @@ export function AgentWidget() {
     ]);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    const { addTask, startTimer, stopTimer, resources, territories, attackTerritory } = useAppStore();
+    const { addTask, removeTask, updateTask, startTimer, setTimer, stopTimer, resources, territories, attackTerritory, tasks, notes, addNote, updateNote, setActiveView, setActiveNoteId, setIsEditingNote, priorityTags } = useAppStore();
 
     const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        if (messagesEndRef.current) {
+            messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+        }
     };
 
     useEffect(() => {
@@ -47,7 +49,10 @@ export function AgentWidget() {
                 body: JSON.stringify({
                     messages: newMessages,
                     resources,
-                    territories
+                    territories,
+                    tasks,
+                    notes,
+                    priorityTags
                 }),
             });
             const data = await response.json();
@@ -59,9 +64,24 @@ export function AgentWidget() {
                     title: data.action.payload.title,
                     type: data.action.payload.type,
                     segment: data.action.payload.segment,
+                    deadline: data.action.payload.deadline ? new Date(data.action.payload.deadline) : undefined,
                 });
+            } else if (data.action?.type === "DELETE_TASK") {
+                if (data.action.payload?.taskId) {
+                    removeTask(data.action.payload.taskId);
+                }
+            } else if (data.action?.type === "MODIFY_TASK") {
+                if (data.action.payload?.taskId) {
+                    const updates: any = {};
+                    if (data.action.payload.title) updates.title = data.action.payload.title;
+                    if (data.action.payload.type) updates.type = data.action.payload.type;
+                    if (data.action.payload.segment) updates.segment = data.action.payload.segment;
+                    updateTask(data.action.payload.taskId, updates);
+                }
             } else if (data.action?.type === "START_TIMER") {
                 startTimer(data.action.payload?.durationMinutes || 25, data.action.payload?.targetResource || "gold");
+            } else if (data.action?.type === "SET_TIMER") {
+                setTimer(data.action.payload?.durationMinutes || 25, data.action.payload?.targetResource);
             } else if (data.action?.type === "STOP_TIMER") {
                 stopTimer();
             } else if (data.action?.type === "ATTACK_DISTRICT") {
@@ -69,6 +89,28 @@ export function AgentWidget() {
                 if (targetId) {
                     const result = attackTerritory(targetId);
                     setMessages(prev => [...prev, { role: "ai", content: `System: ${result.message}` }]);
+                }
+            } else if (data.action?.type === "CREATE_NOTE") {
+                const newNoteId = addNote({
+                    title: data.action.payload.title,
+                    content: data.action.payload.content,
+                    courseId: data.action.payload.courseId
+                });
+                setActiveView("notes");
+                setActiveNoteId(newNoteId);
+                setIsEditingNote(true);
+            } else if (data.action?.type === "UPDATE_NOTE") {
+                if (data.action.payload?.noteId) {
+                    const updates: any = {};
+                    if (data.action.payload.title) updates.title = data.action.payload.title;
+                    if (data.action.payload.content) updates.content = data.action.payload.content;
+                    if (data.action.payload.courseId) updates.courseId = data.action.payload.courseId;
+                    updateNote(data.action.payload.noteId, updates);
+                }
+            } else if (data.action?.type === "OPEN_NOTE") {
+                if (data.action.payload?.noteId) {
+                    setActiveView("notes");
+                    setActiveNoteId(data.action.payload.noteId);
                 }
             }
 
@@ -80,7 +122,7 @@ export function AgentWidget() {
     };
 
     return (
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-4">
+        <div className="fixed bottom-6 left-6 z-50 flex flex-col items-start gap-4">
             <AnimatePresence>
                 {isOpen && (
                     <motion.div

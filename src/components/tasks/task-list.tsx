@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppStore } from "@/lib/store";
+import { useAppStore, Task } from "@/lib/store";
 import { CheckCircle2, Circle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -9,16 +9,18 @@ export function TaskList() {
 
     const habits = tasks.filter((t) => t.type === "habit");
     const oneTime = tasks.filter((t) => t.type === "one-time");
+    const cacheTasks = tasks.filter((t) => t.type === "cache");
 
     return (
         <div className="space-y-6">
+            <TaskGroup title="Priority suggestions by Vit" tasks={oneTime} toggleTask={toggleTask} />
             <TaskGroup title="Daily Habits" tasks={habits} toggleTask={toggleTask} />
-            <TaskGroup title="Today's Tasks" tasks={oneTime} toggleTask={toggleTask} />
+            <TaskGroup title="Lined up / Cache" tasks={cacheTasks} toggleTask={toggleTask} />
         </div>
     );
 }
 
-function TaskGroup({ title, tasks, toggleTask }: { title: string; tasks: any[]; toggleTask: (id: string) => void }) {
+function TaskGroup({ title, tasks, toggleTask }: { title: string; tasks: Task[]; toggleTask: (id: string) => void }) {
     if (tasks.length === 0) return null;
 
     return (
@@ -42,12 +44,19 @@ function TaskGroup({ title, tasks, toggleTask }: { title: string; tasks: any[]; 
                                     <Circle className="w-5 h-5" />
                                 )}
                             </button>
-                            <span
-                                className={`text-sm font-medium transition-all ${task.completed ? "text-muted-foreground line-through" : "text-foreground"
-                                    }`}
-                            >
-                                {task.title}
-                            </span>
+                            <div className="flex flex-col">
+                                <span
+                                    className={`text-sm font-medium transition-all ${task.completed ? "text-muted-foreground line-through" : "text-foreground"
+                                        }`}
+                                >
+                                    {task.title}
+                                </span>
+                                {task.deadline && (
+                                    <span className="text-xs text-muted-foreground mt-0.5">
+                                        🗓️ {new Date(task.deadline).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                    </span>
+                                )}
+                            </div>
                         </motion.div>
                     ))}
                 </AnimatePresence>

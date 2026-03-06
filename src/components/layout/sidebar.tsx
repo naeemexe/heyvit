@@ -1,13 +1,14 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, CheckSquare, Target, Globe, Settings } from "lucide-react";
+import { LayoutDashboard, CheckSquare, Target, Globe, Settings, BookText } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 
 const navItems = [
     { icon: LayoutDashboard, label: "Dashboard", id: "dashboard" },
     { icon: CheckSquare, label: "Tasks & Habits", id: "tasks" },
     { icon: Target, label: "Goals", id: "goals" },
+    { icon: BookText, label: "Notes", id: "notes" },
     { icon: Globe, label: "Territories", id: "territories" },
 ];
 

@@ -10,10 +10,10 @@ import { useState, useRef, useEffect } from "react";
 // A real Ages of Empires style map would be huge and pan-able, 
 // for this scoped component we use a static aesthetic framed map.
 // Expanded Map definition: larger canvas, more districts.
-const MAP_WIDTH = 2000;
-const MAP_HEIGHT = 1500;
+export const MAP_WIDTH = 2000;
+export const MAP_HEIGHT = 1500;
 
-const REGIONS = [
+export const REGIONS = [
     // Player Districts
     { id: "r1a", ownerId: "player", name: "Naeem's Capital", path: "M 800,700 L 900,600 L 1000,625 L 950,800 L 850,900 Z", cityPos: { x: 880, y: 720 }, fill: "fill-blue-500/20", stroke: "stroke-blue-400" },
     { id: "r1b", ownerId: "player_farms", name: "Naeem's Farms", path: "M 900,600 L 1100,650 L 1050,850 L 950,800 L 1000,625 Z", cityPos: { x: 1020, y: 730 }, fill: "fill-blue-500/10", stroke: "stroke-blue-400" },

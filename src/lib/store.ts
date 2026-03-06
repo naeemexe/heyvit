@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-export type TaskType = "one-time" | "habit" | "long-term";
+export type TaskType = "one-time" | "habit" | "long-term" | "cache";
 
 export interface Task {
     id: string;
@@ -8,9 +8,18 @@ export interface Task {
     type: TaskType;
     completed: boolean;
     createdAt: Date;
-    deadline?: Date;
+    deadline?: Date; // Used for "cache" tasks (e.g. meetings, applications)
     // For long-term goals
     segment?: "week" | "quarter" | "month" | "year";
+}
+
+export interface Note {
+    id: string;
+    title: string;
+    content: string;
+    courseId?: string; // e.g. "CS301", optional category
+    updatedAt: Date;
+    createdAt: Date;
 }
 
 export type TerritoryStatus = "owned" | "unclaimed" | "claiming" | "contested";
@@ -30,14 +39,32 @@ export interface TerritoryEntity {
 
 interface AppState {
     tasks: Task[];
+    notes: Note[];
     resources: { gold: number; silver: number; wood: number };
     addTask: (task: Omit<Task, "id" | "createdAt" | "completed">) => void;
     toggleTask: (id: string) => void;
     removeTask: (id: string) => void;
+    updateTask: (id: string, updates: Partial<Task>) => void;
+
+    addNote: (note: Omit<Note, "id" | "createdAt" | "updatedAt">) => string;
+    updateNote: (id: string, updates: Partial<Note>) => void;
+    removeNote: (id: string) => void;
+
+    activeNoteId: string | null;
+    setActiveNoteId: (id: string | null) => void;
+    isEditingNote: boolean;
+    setIsEditingNote: (editing: boolean) => void;
+
     addResource: (type: "gold" | "silver" | "wood", amount: number) => void;
     timerSettings: { isActive: boolean; durationMinutes: number; triggerId: number; targetResource: "gold" | "silver" | "wood" };
+    setTimer: (durationMinutes: number, targetResource?: "gold" | "silver" | "wood") => void;
     startTimer: (durationMinutes?: number, targetResource?: "gold" | "silver" | "wood") => void;
     stopTimer: () => void;
+
+    // AI & Filtering Context
+    priorityTags: string[];
+    addPriorityTag: (tag: string) => void;
+    removePriorityTag: (tag: string) => void;
 
     // UI state
     activeView: string;
@@ -76,8 +103,45 @@ export const useAppStore = create<AppState>((set) => ({
             createdAt: new Date(),
         },
     ],
+    notes: [
+        {
+            id: "n1",
+            title: "Operating Systems Architectures",
+            content: "Kernel handles CPU scheduling and memory management. Monolithic vs Microkernel.",
+            courseId: "CS301",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        },
+        {
+            id: "n2",
+            title: "Project Ideas",
+            content: "Need to build a gamified task manager using Next.js and Tailwind.",
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        }
+    ],
+    activeNoteId: null,
+    setActiveNoteId: (id) => set({ activeNoteId: id }),
+    isEditingNote: false,
+    setIsEditingNote: (editing) => set({ isEditingNote: editing }),
+    priorityTags: ["Hiring", "Job", "Exam", "Assignment", "Contest"],
+    addPriorityTag: (tag) => set((state) => ({
+        priorityTags: state.priorityTags.includes(tag) ? state.priorityTags : [...state.priorityTags, tag]
+    })),
+    removePriorityTag: (tag) => set((state) => ({
+        priorityTags: state.priorityTags.filter(t => t !== tag)
+    })),
     resources: { gold: 100, silver: 100, wood: 100 },
     timerSettings: { isActive: false, durationMinutes: 25, triggerId: 0, targetResource: "gold" },
+    setTimer: (durationMinutes, targetResource) =>
+        set((state) => ({
+            timerSettings: {
+                ...state.timerSettings,
+                durationMinutes,
+                targetResource: targetResource || state.timerSettings.targetResource,
+                triggerId: state.timerSettings.triggerId + 1
+            },
+        })),
     startTimer: (durationMinutes = 25, targetResource = "gold") =>
         set((state) => ({
             timerSettings: { isActive: true, durationMinutes, targetResource, triggerId: state.timerSettings.triggerId + 1 },
@@ -273,6 +337,45 @@ export const useAppStore = create<AppState>((set) => ({
         set((state) => ({
             tasks: state.tasks.filter((task) => task.id !== id),
         })),
+    updateTask: (id, updates) =>
+        set((state) => ({
+            tasks: state.tasks.map((task) => {
+                if (task.id === id) {
+                    return { ...task, ...updates };
+                }
+                return task;
+            })
+        })),
+
+    addNote: (note) => {
+        const id = Math.random().toString(36).substring(7);
+        set((state) => ({
+            notes: [
+                {
+                    ...note,
+                    id,
+                    createdAt: new Date(),
+                    updatedAt: new Date(),
+                },
+                ...state.notes,
+            ],
+        }));
+        return id;
+    },
+    updateNote: (id, updates) =>
+        set((state) => ({
+            notes: state.notes.map((note) => {
+                if (note.id === id) {
+                    return { ...note, ...updates, updatedAt: new Date() };
+                }
+                return note;
+            })
+        })),
+    removeNote: (id) =>
+        set((state) => ({
+            notes: state.notes.filter((note) => note.id !== id),
+        })),
+
     addResource: (type, amount) => set((state) => ({
         resources: { ...state.resources, [type]: state.resources[type] + amount }
     })),
