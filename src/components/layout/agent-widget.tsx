@@ -4,6 +4,7 @@ import { Send, Sparkles, Loader2 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAppStore } from "@/lib/store";
+import { type TaskType } from "@/lib/store";
 
 interface Message {
     role: "user" | "ai";
@@ -72,10 +73,10 @@ export function AgentWidget() {
                 }
             } else if (data.action?.type === "MODIFY_TASK") {
                 if (data.action.payload?.taskId) {
-                    const updates: any = {};
+                    const updates: Partial<{ title: string; type: TaskType; segment: "week" | "month" | "quarter" | "year" }> = {};
                     if (data.action.payload.title) updates.title = data.action.payload.title;
-                    if (data.action.payload.type) updates.type = data.action.payload.type;
-                    if (data.action.payload.segment) updates.segment = data.action.payload.segment;
+                    if (data.action.payload.type) updates.type = data.action.payload.type as TaskType;
+                    if (data.action.payload.segment) updates.segment = data.action.payload.segment as "week" | "month" | "quarter" | "year";
                     updateTask(data.action.payload.taskId, updates);
                 }
             } else if (data.action?.type === "START_TIMER") {
@@ -101,7 +102,7 @@ export function AgentWidget() {
                 setIsEditingNote(true);
             } else if (data.action?.type === "UPDATE_NOTE") {
                 if (data.action.payload?.noteId) {
-                    const updates: any = {};
+                    const updates: Partial<{ title: string; content: string; courseId: string }> = {};
                     if (data.action.payload.title) updates.title = data.action.payload.title;
                     if (data.action.payload.content) updates.content = data.action.payload.content;
                     if (data.action.payload.courseId) updates.courseId = data.action.payload.courseId;
@@ -114,7 +115,7 @@ export function AgentWidget() {
                 }
             }
 
-        } catch (error) {
+        } catch {
             setMessages(prev => [...prev, { role: "ai", content: "Sorry, I lost my connection for a moment." }]);
         } finally {
             setIsTyping(false);

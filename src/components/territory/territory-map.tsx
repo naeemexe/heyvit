@@ -1,10 +1,10 @@
 "use client";
 
 import { useAppStore } from "@/lib/store";
-import { Coins, Disc, TreePine, Shield, Swords, Info } from "lucide-react";
+import { Coins, Disc, TreePine, Shield, Swords } from "lucide-react";
 import { motion, AnimatePresence, useMotionValue } from "framer-motion";
 import { useDrag } from "@use-gesture/react";
-import { useState, useRef, useEffect } from "react";
+import { useState } from "react";
 
 // Map definition: using exact coordinates on an 800x600 SVG canvas
 // A real Ages of Empires style map would be huge and pan-able, 

@@ -40,8 +40,8 @@ export default function LoginPage() {
                 if (error) throw error;
                 setError("Check your email for the confirmation link!"); // Success message styled as error for simplicity prototyping
             }
-        } catch (err: any) {
-            setError(err.message);
+        } catch (err: unknown) {
+            setError((err as { message: string }).message);
         } finally {
             setIsLoading(false);
         }
@@ -132,7 +132,7 @@ export default function LoginPage() {
                 <div className="max-w-lg relative z-10 text-center space-y-6">
                     <Sparkles className="w-12 h-12 text-primary mx-auto mb-8 animate-pulse" />
                     <blockquote className="text-3xl font-medium tracking-tight leading-snug text-foreground/90">
-                        "Your future is created by what you do today, not tomorrow."
+                        &ldquo;Your future is created by what you do today, not tomorrow.&rdquo;
                     </blockquote>
                     <p className="text-muted-foreground font-medium">— Robert Kiyosaki</p>
                 </div>

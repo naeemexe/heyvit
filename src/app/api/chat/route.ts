@@ -15,7 +15,7 @@ export async function POST(req: Request) {
         CURRENT RESOURCES: ${JSON.stringify(resources || {})}
         CURRENT TERRITORIES: ${JSON.stringify(territories || [])}
         CURRENT TASKS: ${JSON.stringify(tasks || [])}
-        CURRENT NOTES: ${JSON.stringify((notes || []).map((n: any) => ({ id: n.id, title: n.title, courseId: n.courseId, content: n.content })))}
+        CURRENT NOTES: ${JSON.stringify((notes || []).map((n: { id: string; title: string; courseId?: string; content: string }) => ({ id: n.id, title: n.title, courseId: n.courseId, content: n.content })))}
         PRIORITY TAGS (for future email/canvas filtering, or context): ${JSON.stringify(priorityTags || [])}
         
         If the user asks to attack a region or district (e.g., "Attack Alex's Outpost"), look at CURRENT TERRITORIES to find an enemy district (isPlayer: false, defense > 0). Look at CURRENT RESOURCES to verify they have the required cost (g for gold, w for wood).
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
         `;
 
         // Format history for Gemini structured messages
-        const formattedHistory = messages.map((m: any) => ({
+        const formattedHistory = messages.map((m: { role: string; content: string }) => ({
             role: m.role === "ai" ? "model" : "user",
             parts: [{ text: m.content }]
         }));
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
             action: parsed.action || null
         });
 
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error("Gemini API Error:", error);
         return NextResponse.json({ error: "Failed to process message" }, { status: 500 });
     }
